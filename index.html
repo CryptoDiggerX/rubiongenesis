@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion Waitlist</title>
+<meta name="description" content="Join the Orion waitlist on Base.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0f'/%3E%3Ccircle cx='16' cy='40' r='4' fill='%23e8a36a'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23e8a36a'/%3E%3Ccircle cx='48' cy='24' r='4' fill='%23e8a36a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0a0f;--ink:#f4efe9;--muted:#9a95a6;--copper:#e8a36a;--teal:#7ad7d0;--line:rgba(255,235,215,.12)}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:'Sora',system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(800px 500px at 15% -5%,rgba(232,163,106,.16),transparent 60%),radial-gradient(700px 500px at 95% 30%,rgba(122,215,208,.10),transparent 60%);
+    padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+  canvas#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  .wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:0 20px}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;font-size:14px;color:var(--muted)}
+  nav b{color:var(--ink);font-weight:600;letter-spacing:.04em}
+  .hero{display:grid;gap:40px;align-items:center;padding:30px 0 60px}
+  @media(min-width:860px){.hero{grid-template-columns:1.05fr .95fr;padding:60px 0 90px}}
+  .tag{display:inline-block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--copper);margin-bottom:18px}
+  h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:clamp(44px,8vw,80px);line-height:.98}
+  h1 em{font-style:italic;color:var(--copper)}
+  .lede{margin-top:20px;color:var(--muted);line-height:1.7;max-width:30em;font-size:16px}
+  .stats{display:flex;gap:28px;margin-top:28px;flex-wrap:wrap}
+  .stats div span{display:block;font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+  .stats div strong{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  .progress{margin-top:26px;max-width:420px}
+  .progress .bar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+  .progress .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--copper),var(--teal));transition:width .8s ease}
+  .progress p{margin-top:8px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .mint{margin-top:26px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .qty button{width:42px;height:48px;background:transparent;border:0;color:var(--ink);font-size:20px;cursor:pointer}
+  .qty span{min-width:30px;text-align:center;font-weight:600}
+  .cta{font:inherit;cursor:pointer;border:0;border-radius:14px;height:48px;padding:0 26px;font-weight:600;font-size:15.5px;color:#1a0f06;
+    background:linear-gradient(135deg,#ffd3a6,var(--copper));box-shadow:0 12px 34px -12px rgba(232,163,106,.8);transition:transform .15s}
+  .cta:hover:not(:disabled){transform:translateY(-1px)}
+  .cta:disabled{opacity:.5;cursor:default}
+  button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+  #status{margin-top:14px;font-size:14px;min-height:20px;line-height:1.5}
+  #status.err{color:#ff9d9d}#status.ok{color:#9be8c0}#status a{color:var(--teal)}
+  .price{margin-top:12px;font-size:13px;color:var(--muted)}
+  /* pass card */
+  .stage{perspective:1000px;display:flex;justify-content:center}
+  .pass{width:min(340px,86vw);aspect-ratio:3/4.2;border-radius:26px;position:relative;transform-style:preserve-3d;transition:transform .15s ease-out;
+    background:linear-gradient(160deg,#17141d,#0d0c13);box-shadow:0 40px 90px -30px rgba(232,163,106,.45)}
+  .pass::before{content:"";position:absolute;inset:-1.5px;border-radius:27px;z-index:-1;
+    background:conic-gradient(from var(--a,0deg),var(--copper),var(--teal),#8a7bff,var(--copper));animation:spin 8s linear infinite}
+  @property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+  @keyframes spin{to{--a:360deg}}
+  .pass svg{position:absolute;inset:0;width:100%;height:100%;border-radius:26px}
+  .pass .label{position:absolute;left:22px;right:22px;bottom:20px;display:flex;justify-content:space-between;align-items:end;transform:translateZ(40px)}
+  .pass .label b{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600}
+  .pass .label small{color:var(--muted);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
+  .twinkle{animation:tw 3s ease-in-out infinite}
+  @keyframes tw{50%{opacity:.35}}
+  .badge{display:inline-flex;align-items:center;gap:8px;margin-top:20px;font-size:13px;color:var(--teal)}
+  .badge a{color:inherit}
+  section.cards{display:grid;gap:18px;padding-bottom:70px}
+  @media(min-width:860px){section.cards{grid-template-columns:1fr 1fr}}
+  .card{padding:26px;border:1px solid var(--line);border-radius:22px;background:rgba(20,18,28,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .card h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:30px;margin-bottom:12px}
+  .card p,.card li{color:var(--muted);line-height:1.7;font-size:15px}
+  .card ul{padding-left:18px;margin-top:8px}
+  .big{font-size:34px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  .abar{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:16px 0 14px;border:1px solid var(--line)}
+  .abar span{display:block;height:100%}
+  .alloc{list-style:none;padding:0!important;display:grid;gap:9px}
+  .alloc li{display:grid;grid-template-columns:12px 1fr auto;gap:12px;align-items:center;font-size:14.5px}
+  .alloc i{width:12px;height:12px;border-radius:50%}
+  .alloc strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
+  footer{padding:20px 0 40px;color:#5f5a6c;font-size:12.5px;text-align:center}
+  @media(prefers-reduced-motion:reduce){.pass::before,.twinkle{animation:none}.cta{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="wrap">
+  <nav><b>ORION</b><span id="wallet">Base Mainnet</span></nav>
+
+  <header class="hero">
+    <div>
+      <span class="tag">Early access · Base</span>
+      <h1>Orion <em>Waitlist</em></h1>
+      <p class="lede">Join the Orion waitlist with one wallet transaction. Early members are recorded by wallet address and are intended to receive rewards.</p>
+
+      <div class="stats">
+        <div><span>Entry fee</span><strong>0.005 ETH</strong></div>
+        <div><span>Network</span><strong>Base</strong></div>
+        <div><span>Limit</span><strong>Max 3 per wallet</strong></div>
+      </div>
+
+      <div class="mint">
+        <div class="qty" aria-label="Quantity">
+          <button id="minus" type="button" aria-label="Decrease">−</button>
+          <span id="qty">1</span>
+          <button id="plus" type="button" aria-label="Increase">+</button>
+        </div>
+        <button class="cta" id="mintBtn" type="button">Connect wallet</button>
+      </div>
+      <p class="price" id="total">0.005 ETH per spot + network gas · max 3 per wallet. Spots are recorded from your wallet address; no NFT or token is issued at this step.</p>
+      <div id="status" aria-live="polite"></div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="pass" id="pass">
+        <svg viewBox="0 0 300 420" aria-hidden="true">
+          <defs>
+            <radialGradient id="g" cx="50%" cy="38%" r="60%"><stop offset="0" stop-color="#e8a36a" stop-opacity=".28"/><stop offset="1" stop-color="#e8a36a" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="300" height="420" rx="26" fill="url(#g)"/>
+          <g stroke="#e8a36a" stroke-opacity=".45" fill="none"><path d="M70 235 L150 205 L230 175"/><path d="M150 205 L128 120 M150 205 L178 310"/></g>
+          <g fill="#ffe3c7">
+            <circle class="twinkle" cx="70" cy="235" r="6"/><circle class="twinkle" style="animation-delay:.6s" cx="150" cy="205" r="8"/><circle class="twinkle" style="animation-delay:1.2s" cx="230" cy="175" r="6"/>
+            <circle class="twinkle" style="animation-delay:.3s" cx="128" cy="120" r="4"/><circle class="twinkle" style="animation-delay:1.8s" cx="178" cy="310" r="4"/>
+          </g>
+        </svg>
+        <div class="label"><div><small>Orion</small><br><b>Waitlist</b></div><small>Early</small></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="cards">
+    <div class="card">
+      <h3>Early member rewards</h3>
+      <p>Waitlist members are intended to receive rewards. Details will be announced by the team before anything is distributed.</p>
+      <ul><li>Join by sending one transaction on Base</li><li>Your wallet address is recorded from the transaction</li></ul>
+    </div>
+    <div class="card">
+      <h3>$RUBION allocation</h3>
+      <p>Planned total supply</p>
+      <div class="big">399,000,000</div>
+      <div class="abar" role="img" aria-label="Planned allocation"><span style="width:30%;background:#7ad7d0"></span><span style="width:25%;background:#ffd3a6"></span><span style="width:20%;background:#e8a36a"></span><span style="width:15%;background:#8a7bff"></span><span style="width:10%;background:#9a95a6"></span></div>
+      <ul class="alloc"><li><i style="background:#7ad7d0"></i><span>Waitlist rewards</span><strong>30% · 119.7M</strong></li><li><i style="background:#ffd3a6"></i><span>Liquidity</span><strong>25% · 99.75M</strong></li><li><i style="background:#e8a36a"></i><span>Ecosystem &amp; marketing</span><strong>20% · 79.8M</strong></li><li><i style="background:#8a7bff"></i><span>Team (vested)</span><strong>15% · 59.85M</strong></li><li><i style="background:#9a95a6"></i><span>Treasury</span><strong>10% · 39.9M</strong></li></ul>
+      <p style="margin-top:12px">TGE is planned for January. Waitlist members are intended to receive $RUBION at TGE. Allocation is planned and may change before launch.</p>
+    </div>
+  </section>
+
+  <footer>© Orion Waitlist · Not financial advice. Rewards and token plans may change.</footer>
+</div>
+
+<script>
+(() => {
+  const RECEIVER  = "0x580Aab97021D7D379c8d26444eAae332C3014ba7";
+  const UNIT = 5n * 10n ** 15n, MAX = 3;   // 0.005 ETH per spot
+  const CHAIN = "0x2105", RPC = "https://mainnet.base.org", EXPLORER = "https://basescan.org";
+  const $ = id => document.getElementById(id);
+  const btn = $("mintBtn"), statusEl = $("status");
+  let account = null, qty = 1, used = 0;
+  const left = () => Math.max(0, MAX - used);
+  function renderQty() {
+    qty = Math.min(Math.max(1, qty), Math.max(1, left()));
+    $("qty").textContent = qty;
+    if (account) btn.textContent = left() ? `Join waitlist · ${(qty * 0.005).toFixed(3).replace(/0+$/, "")} ETH` : "Wallet limit reached";
+  }
+  $("minus").onclick = () => { qty--; renderQty(); };
+  $("plus").onclick = () => { qty++; renderQty(); };
+  const setStatus = (h, c = "") => { statusEl.className = c; statusEl.innerHTML = h; };
+  const short = a => a.slice(0, 6) + "…" + a.slice(-4);
+  const key = a => "orion-waitlist:" + a.toLowerCase();
+  const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+  function done(hash) {
+    btn.textContent = "You’re on the waitlist"; btn.disabled = true;
+    setStatus(`Confirmed. <a href="${EXPLORER}/tx/${hash}" target="_blank" rel="noopener">View transaction</a>`, "ok");
+  }
+  async function ensureBase() {
+    try { await ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN }] }); }
+    catch (e) {
+      if (e && e.code === 4902) await ethereum.request({ method: "wallet_addEthereumChain", params: [{
+        chainId: CHAIN, chainName: "Base", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+        rpcUrls: [RPC], blockExplorerUrls: [EXPLORER] }] });
+      else throw e;
+    }
+  }
+  async function receipt(hash) {
+    for (let i = 0; i < 60; i++) {
+      const r = await ethereum.request({ method: "eth_getTransactionReceipt", params: [hash] });
+      if (r) return r;
+      await new Promise(res => setTimeout(res, 2000));
+    }
+    return null;
+  }
+
+  btn.addEventListener("click", async () => {
+    if (!window.ethereum) return setStatus("No wallet found. Use a wallet browser or install MetaMask.", "err");
+    btn.disabled = true;
+    try {
+      if (!account) {
+        account = (await ethereum.request({ method: "eth_requestAccounts" }))[0];
+        $("wallet").textContent = short(account);
+        used = parseInt(get(key(account)) || "0", 10) || 0;
+        renderQty(); btn.disabled = left() === 0; return;
+      }
+      await ensureBase();
+      setStatus("Confirm in your wallet…");
+      const hash = await ethereum.request({ method: "eth_sendTransaction", params: [{ from: account, to: RECEIVER, value: "0x" + (UNIT * BigInt(qty)).toString(16) }] });
+      btn.textContent = "Confirming…";
+      setStatus(`Pending. <a href="${EXPLORER}/tx/${hash}" target="_blank" rel="noopener">View transaction</a>`);
+      const r = await receipt(hash);
+      if (r && r.status === "0x1") { used += qty; set(key(account), String(used)); setStatus(`Confirmed. <a href="${EXPLORER}/tx/${hash}" target="_blank" rel="noopener">View transaction</a>`, "ok"); qty = 1; renderQty(); btn.disabled = left() === 0; return; }
+      setStatus(r ? "Transaction failed on-chain." : `Still pending. <a href="${EXPLORER}/tx/${hash}" target="_blank" rel="noopener">Check status</a>`, r ? "err" : "");
+    } catch (e) {
+      setStatus(e && e.code === 4001 ? "Request cancelled." : (e && e.message) || "Something went wrong.", "err");
+    }
+    renderQty(); btn.disabled = left() === 0;
+  });
+  if (window.ethereum) { ethereum.on?.("accountsChanged", () => location.reload()); ethereum.on?.("chainChanged", () => location.reload()); }
+
+  const stage = $("stage"), pass = $("pass"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce) {
+    stage.addEventListener("pointermove", e => {
+      const b = stage.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
+      pass.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 18}deg)`;
+    });
+    stage.addEventListener("pointerleave", () => pass.style.transform = "");
+  }
+  const cv = $("sky"), ctx = cv.getContext("2d"); let w, h, st = [];
+  function size() { const d = Math.min(devicePixelRatio || 1, 2); w = cv.width = innerWidth * d; h = cv.height = innerHeight * d;
+    st = Array.from({ length: Math.round(innerWidth * innerHeight / 11000) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: (Math.random() + .3) * d, p: Math.random() * 6 })); }
+  function draw(t) { ctx.clearRect(0, 0, w, h);
+    for (const s of st) { ctx.fillStyle = `rgba(255,232,210,${reduce ? .5 : .3 + .3 * Math.sin(s.p + t * .0012)})`; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill(); }
+    if (!reduce) requestAnimationFrame(draw); }
+  addEventListener("resize", () => { size(); if (reduce) draw(0); }); size(); draw(0);
+})();
+</script>
+</body>
+  </html>
